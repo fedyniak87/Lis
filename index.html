@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:#3c7d26}
 /* iPhone, додаток з іконки: коротку сторінку система вкорочує на висоту рядка стану й лишає смугу, тому сторінка трохи вища за екран */
-@media(display-mode:standalone){html{height:auto;min-height:max(100vh,calc(100% + env(safe-area-inset-top,0px)))}body{height:100vh}}
+@media(display-mode:standalone){html{height:auto;min-height:calc(100% + env(safe-area-inset-top,0px))}}
 body{font:700 18px/1.15 Nunito,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #stage{position:fixed;left:50%;top:50%;height:400px;overflow:hidden;background:#3c7d26}
 #ui,#fx{position:absolute;inset:0;width:100%;height:100%}#fx{pointer-events:none}
@@ -208,7 +208,7 @@ stage.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b
 addEventListener('keydown',e=>{if(S.v!='quiz'||e.repeat||e.metaKey||e.ctrlKey)return;const a=/^\d$/.test(e.key)?'d':e.key=='Backspace'?'del':e.key=='Enter'?'go':'';if(a){e.preventDefault();wake();D[a](+e.key)}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 /* гра завжди горизонтальна: на телефоні у вертикальному положенні сцена повернута боком */
-const sa=$('#sa');const fit=()=>{let w=innerWidth,h=innerHeight;const c=getComputedStyle(sa),[st,sr,sb,sl]=['Top','Right','Bottom','Left'].map(k=>parseFloat(c['padding'+k])||0);if(navigator.standalone)h=Math.max(h,parseFloat(c.height)||0);stage.style.left=w/2+'px';stage.style.top=h/2+'px';const rot=h>w&&matchMedia('(pointer:coarse)').matches&&w<600;if(rot)[w,h]=[h,w];const n=Math.round(Math.max(1.6,Math.min(2.8,w/h))*400),s=Math.min(w/n,h/400);stage.style.width=n+'px';for(const[k,v]of[['--sl',rot?st:sl],['--sr',rot?sb:sr],['--sb',rot?sl:sb]])stage.style.setProperty(k,v/s+'px');stage.style.transform=`translate(-50%,-50%) ${rot?'rotate(90deg) ':''}scale(${s})`;W=n;fxc.width=n*1.5;fxc.height=600;fx.setTransform(1.5,0,0,1.5,0,0);World.resize(n,400,s);if(!shown){draw();World.settle()}};
+const sa=$('#sa');const fit=()=>{let w=innerWidth,h=innerHeight;const c=getComputedStyle(sa),[st,sr,sb,sl]=['Top','Right','Bottom','Left'].map(k=>parseFloat(c['padding'+k])||0);/* 100vh вірне, лише коли сторінка справді заходить під рядок стану (st>0); інакше воно більше за видиму частину */if(navigator.standalone&&st>0)h=Math.max(h,parseFloat(c.height)||0);stage.style.left=w/2+'px';stage.style.top=h/2+'px';const rot=h>w&&matchMedia('(pointer:coarse)').matches&&w<600;if(rot)[w,h]=[h,w];const n=Math.round(Math.max(1.6,Math.min(2.8,w/h))*400),s=Math.min(w/n,h/400);stage.style.width=n+'px';for(const[k,v]of[['--sl',rot?st:sl],['--sr',rot?sb:sr],['--sb',rot?sl:sb]])stage.style.setProperty(k,v/s+'px');stage.style.transform=`translate(-50%,-50%) ${rot?'rotate(90deg) ':''}scale(${s})`;W=n;fxc.width=n*1.5;fxc.height=600;fx.setTransform(1.5,0,0,1.5,0,0);World.resize(n,400,s);if(!shown){draw();World.settle()}};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,120)});
 /* після повороту iPhone не одразу каже справжній розмір екрана, тож міряємо ще кілька разів */
 for(const n of['orientationchange','pageshow'])addEventListener(n,()=>[60,350,900,1800].forEach(t=>setTimeout(()=>shown&&fit(),t)));
