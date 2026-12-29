@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0f4a43">
+<meta name="theme-color" content="#3c7d26">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Лісові скарби">
 <style>
@@ -17,9 +17,11 @@
 @font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(nunito-cyr900.woff2) format('woff2');unicode-range:U+400-4FF}
 :root{color-scheme:light;--ink:#173b35;--cream:#fff6d8;--sun:#ffc83d;--deep:#0f4a43;--red:#e8513d}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--deep)}
+html,body{height:100%;margin:0;overflow:hidden;background:#3c7d26}
+/* iPhone, додаток з іконки: коротку сторінку система вкорочує на висоту рядка стану й лишає смугу, тому сторінка трохи вища за екран */
+@media(display-mode:standalone){html{height:auto;min-height:max(100vh,calc(100% + env(safe-area-inset-top,0px)))}body{height:100vh}}
 body{font:700 18px/1.15 Nunito,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#stage{position:fixed;left:50%;top:50%;height:400px;overflow:hidden;background:#8fd8c4}
+#stage{position:fixed;left:50%;top:50%;height:400px;overflow:hidden;background:#3c7d26}
 #ui,#fx{position:absolute;inset:0;width:100%;height:100%}#fx{pointer-events:none}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}#stage.flat{background:linear-gradient(#6fb6e6,#dff0e0 45%,#5d9a3c 46%,#2f6a26)}
 .load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:linear-gradient(#4f9ed0,#2f7a3c)}.load h1{font-size:54px}.load p{font-size:22px;margin-top:8px}
@@ -208,6 +210,10 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 /* гра завжди горизонтальна: на телефоні у вертикальному положенні сцена повернута боком */
 const sa=$('#sa');const fit=()=>{let w=innerWidth,h=innerHeight;const c=getComputedStyle(sa),[st,sr,sb,sl]=['Top','Right','Bottom','Left'].map(k=>parseFloat(c['padding'+k])||0);if(navigator.standalone)h=Math.max(h,parseFloat(c.height)||0);stage.style.left=w/2+'px';stage.style.top=h/2+'px';const rot=h>w&&matchMedia('(pointer:coarse)').matches&&w<600;if(rot)[w,h]=[h,w];const n=Math.round(Math.max(1.6,Math.min(2.8,w/h))*400),s=Math.min(w/n,h/400);stage.style.width=n+'px';for(const[k,v]of[['--sl',rot?st:sl],['--sr',rot?sb:sr],['--sb',rot?sl:sb]])stage.style.setProperty(k,v/s+'px');stage.style.transform=`translate(-50%,-50%) ${rot?'rotate(90deg) ':''}scale(${s})`;W=n;fxc.width=n*1.5;fxc.height=600;fx.setTransform(1.5,0,0,1.5,0,0);World.resize(n,400,s);if(!shown){draw();World.settle()}};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,120)});
+/* після повороту iPhone не одразу каже справжній розмір екрана, тож міряємо ще кілька разів */
+for(const n of['orientationchange','pageshow'])addEventListener(n,()=>[60,350,900,1800].forEach(t=>setTimeout(()=>shown&&fit(),t)));
+let szs='';setInterval(()=>{if(document.hidden||!shown)return;const c=getComputedStyle(sa),k=[innerWidth,innerHeight,c.height,c.paddingTop,c.paddingLeft].join();if(k!=szs){szs=k;fit()}},700);
+if(navigator.standalone)document.addEventListener('touchmove',e=>e.cancelable&&e.preventDefault(),{passive:false});
 const hot=window.claude?.hot;
 try{hot?.snapshot?.(()=>S)}catch{}
 const start=d=>{if(d&&V[d.v])S={...S,...d};shown='';ui.innerHTML='<div class="load"><h1>Лісові скарби</h1><p>Складаємо ліс із кубиків…</p></div>';requestAnimationFrame(()=>setTimeout(async()=>{await Promise.race([pixels,new Promise(r=>setTimeout(r,2500))]);try{World.init($('#gl'))}catch(e){console.error(e);stage.classList.add('flat')}ui.replaceChildren();fit();requestAnimationFrame(tick);
