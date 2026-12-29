@@ -2,9 +2,10 @@
 <html lang="uk"><head><meta charset="utf-8">
 <title>Лісові скарби</title>
 <meta name="claude:search" content="Дитяча математична гра-квест у чарівному лісі з кубиків (воксельна, піксельна, блокова 3D-графіка) для телефона в горизонтальному положенні. Дитина йде лісовою стежкою з 20 зупинок, розв'язує приклади на додавання й віднімання до 20, допомагає кубічним звірятам і відкриває скрині зі скарбами. Blocky voxel 3D kids math quest, adventure map game.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f4a43">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Лісові скарби">
@@ -101,10 +102,13 @@ h1,h2,p{margin:0}svg{display:block}
 .load{background:linear-gradient(#5aa6ec 0 55%,#6cb23f 55% 62%,#7b5636 62%)}.load h1{text-shadow:4px 4px 0 #1d3b16}
 .px{image-rendering:pixelated;display:block}.pill .px{width:34px;height:34px}.stop .px{width:100%;height:100%}.grid .px{width:50px;height:50px}.grid .e .px{filter:brightness(0);opacity:.35}
 .home p,.card p,.card h2,.htitle,.home h1{text-shadow:0 2px 0 #1d3b16,0 0 10px #1d3b16cc}.home p{font-size:20px}.key{font-size:32px}.grid div{font-weight:700;font-size:13px}.stop b{font-size:17px}.home h1{white-space:nowrap}
+/* ліс на весь екран, а кнопки відступають від вирізу камери й смужки внизу; --sl, --sr, --sb рахує fit() */
+#ui{left:var(--sl,0px);right:var(--sr,0px);width:auto}.stop{left:calc(-1*var(--sl,0px))}.nav{bottom:max(8px,var(--sb,0px))}.worlds{bottom:max(16px,var(--sb,0px))}.load{left:calc(-1*var(--sl,0px));right:calc(-1*var(--sr,0px))}
+#sa{position:fixed;visibility:hidden;pointer-events:none;width:0;height:100vh;box-sizing:content-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="vol" cx=".66" cy=".25" r=".85"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#1a0c18" stop-opacity="0"/><stop offset="1" stop-color="#1a0c18" stop-opacity=".48"/></radialGradient></defs></svg>
-<main id="stage"><canvas id="gl"></canvas><canvas id="fx"></canvas><div id="ui"></div></main>
+<div id="sa"></div><main id="stage"><canvas id="gl"></canvas><canvas id="fx"></canvas><div id="ui"></div></main>
 <script src="three.min.js"></script>
 <script src="world.js"></script>
 <script>
@@ -202,7 +206,7 @@ stage.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b
 addEventListener('keydown',e=>{if(S.v!='quiz'||e.repeat||e.metaKey||e.ctrlKey)return;const a=/^\d$/.test(e.key)?'d':e.key=='Backspace'?'del':e.key=='Enter'?'go':'';if(a){e.preventDefault();wake();D[a](+e.key)}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 /* гра завжди горизонтальна: на телефоні у вертикальному положенні сцена повернута боком */
-const fit=()=>{let w=innerWidth,h=innerHeight;const rot=h>w&&matchMedia('(pointer:coarse)').matches&&w<600;if(rot)[w,h]=[h,w];const n=Math.round(Math.max(1.6,Math.min(2.3,w/h))*400),s=Math.min(w/n,h/400);stage.style.width=n+'px';stage.style.transform=`translate(-50%,-50%) ${rot?'rotate(90deg) ':''}scale(${s})`;W=n;fxc.width=n*1.5;fxc.height=600;fx.setTransform(1.5,0,0,1.5,0,0);World.resize(n,400,s);if(!shown){draw();World.settle()}};
+const sa=$('#sa');const fit=()=>{let w=innerWidth,h=innerHeight;const c=getComputedStyle(sa),[st,sr,sb,sl]=['Top','Right','Bottom','Left'].map(k=>parseFloat(c['padding'+k])||0);if(navigator.standalone)h=Math.max(h,parseFloat(c.height)||0);stage.style.left=w/2+'px';stage.style.top=h/2+'px';const rot=h>w&&matchMedia('(pointer:coarse)').matches&&w<600;if(rot)[w,h]=[h,w];const n=Math.round(Math.max(1.6,Math.min(2.8,w/h))*400),s=Math.min(w/n,h/400);stage.style.width=n+'px';for(const[k,v]of[['--sl',rot?st:sl],['--sr',rot?sb:sr],['--sb',rot?sl:sb]])stage.style.setProperty(k,v/s+'px');stage.style.transform=`translate(-50%,-50%) ${rot?'rotate(90deg) ':''}scale(${s})`;W=n;fxc.width=n*1.5;fxc.height=600;fx.setTransform(1.5,0,0,1.5,0,0);World.resize(n,400,s);if(!shown){draw();World.settle()}};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,120)});
 const hot=window.claude?.hot;
 try{hot?.snapshot?.(()=>S)}catch{}
@@ -211,6 +215,6 @@ const start=d=>{if(d&&V[d.v])S={...S,...d};shown='';ui.innerHTML='<div class="lo
 let k=0;const nx=()=>{if(k<20){if(k<=S.done+3)World.warm(k);k++;setTimeout(nx,120)}};setTimeout(nx,900)},30))};
 hot?.ready?hot.ready(start):start(hot?.data);
 }
-/* робота без інтернету; нова версія відкривається з наступного запуску */
-if('serviceWorker' in navigator&&location.protocol=='https:'||location.hostname=='localhost')navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+/* робота без інтернету; нова версія вмикається сама, якщо гра на першому екрані, інакше з наступного запуску */
+if('serviceWorker' in navigator&&location.protocol=='https:'||location.hostname=='localhost'){const w=navigator.serviceWorker,had=!!w?.controller;w?.addEventListener('controllerchange',()=>{if(had&&S.v=='home')location.reload()});w?.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
 </script></body></html>
